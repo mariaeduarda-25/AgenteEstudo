@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>📚 Planejador de Estudos</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --primary-color: #458ddf;
+        --bg-color: #d7eafd;
+        --secondary-bg-color: #99a6d1;
+        --text-color: #000000;
+      }
+
+      body {
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      .st-card {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        border: none;
+      }
+
+      .header-section {
+        padding: 40px 0;
+        text-align: center;
+      }
+
+      .btn-primary {
+        background-color: var(--primary-color);
+        border: none;
+        padding: 10px 20px;
+        font-weight: bold;
+      }
+
+      .secondary-section {
+        background-color: var(--secondary-bg-color);
+        border-radius: 12px;
+        padding: 25px;
+        color: white;
+      }
+
+      .table {
+        background-color: white;
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      .resultado-ia {
+        background-color: white;
+        border-left: 6px solid var(--primary-color);
+        padding: 35px;
+        border-radius: 12px;
+        margin-top: 30px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      }
+
+      /* Garante que o texto da IA seja preto e legível */
+      .markdown-body {
+        color: #000;
+      }
+      .markdown-body table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 1rem;
+      }
+      .markdown-body th,
+      .markdown-body td {
+        border: 1px solid #dee2e6;
+        padding: 8px;
+      }
+    </style>
+  </head>
+  <body class="pb-5">
+    <div class="container">
+      <div class="header-section">
+        <h1 class="display-4 fw-bold">🎓 Planejador de Estudos Inteligente</h1>
+        <h3 class="mt-4 mb-3" style="color: var(--primary-color)">
+          A ciência de dados aplicada ao seu aprendizado: planejamento sob
+          medida para quem não tem tempo a perder
+        </h3>
+        <p class="lead mx-auto" style="max-width: 800px">
+          Levamos em conta seu desempenho em provas anteriores e a complexidade
+          de cada tema para priorizar o que realmente importa no seu calendário.
+        </p>
+      </div>
+
+      <form method="post" id="form-estudos">
+        {% csrf_token %}
+
+        <div class="st-card">
+          <h3 class="mb-4 text-primary">🕒 Sua Rotina</h3>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-bold">Turnos de estudo:</label>
+              <div class="d-flex gap-4">
+                {% for choice in form.turnos %}
+                <div class="form-check">
+                  {{ choice.tag }}
+                  <label class="form-check-label text-dark"
+                    >{{ choice.choice_label }}</label
+                  >
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-bold"
+                >Horas diárias de dedicação:</label
+              >
+              {{ form.horas }}
+            </div>
+          </div>
+        </div>
+
+        <div class="st-card">
+          <h3 class="mb-4 text-primary">📖 Adicionar Disciplina</h3>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label">Nome da Disciplina</label>
+              <input
+                type="text"
+                name="nome"
+                class="form-control"
+                placeholder="Ex: Economia"
+                required
+              />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Data da Prova</label>
+              <input type="date" name="data_p" class="form-control" />
+            </div>
+            <div class="col-md-4">
+    <label class="form-label fw-bold text-primary">Dificuldade: <span id="valor-dif">5</span></label>
+    <input type="range" name="dif" id="range-dif" class="form-range" min="1" max="10" step="1" value="5">
+</div>
+
+            <div class="col-md-6">
+              <label class="form-label">Já fez prova dessa matéria?</label>
+              <div class="d-flex gap-4">
+                <div class="form-check">
+                  <input
+                    class="form-check-input"
+                    type="radio"
+                    name="teve_prova"
+                    id="prova_nao"
+                    value="Não"
+                    checked
+                  />
+                  <label class="form-check-label text-dark" for="prova_nao"
+                    >Não</label
+                  >
+                </div>
+                <div class="form-check">
+                  <input
+                    class="form-check-input"
+                    type="radio"
+                    name="teve_prova"
+                    id="prova_sim"
+                    value="Sim"
+                  />
+                  <label class="form-check-label text-dark" for="prova_sim"
+                    >Sim</label
+                  >
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Desempenho Anterior (%)</label>
+              <input
+                type="number"
+                name="nota"
+                id="campo-nota"
+                class="form-control"
+                min="0"
+                max="100"
+                value="0"
+              />
+            </div>
+          </div>
+          <button
+            type="submit"
+            name="add_disciplina"
+            class="btn btn-primary mt-4 w-100"
+          >
+            ➕ Adicionar à Lista
+          </button>
+        </div>
+
+        {% if disciplinas %}
+        <div class="secondary-section mb-4 shadow">
+          <h3 class="mb-3 text-white">📋 Disciplinas na Fila</h3>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead class="table-dark">
+                <tr>
+                  <th>Disciplina</th>
+                  <th>Dificuldade</th>
+                  <th>Data</th>
+                  <th>Desempenho</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in disciplinas %}
+                <tr class="text-dark">
+                  <td class="fw-bold">{{ item.Disciplina }}</td>
+                  <td>{{ item.Dificuldade }}/10</td>
+                  <td>{{ item.Data }}</td>
+                  <td>{{ item.Desempenho }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="d-flex gap-2 mt-3">
+            <button
+              type="submit"
+              name="limpar"
+              class="btn btn-danger px-4"
+              formnovalidate
+            >
+              🗑️ Limpar Tudo
+            </button>
+            <button
+              type="submit"
+              name="gerar_plano"
+              class="btn btn-success flex-grow-1 fw-bold fs-5"
+              formnovalidate
+            >
+              🚀 GERAR MEU PLANO DE ESTUDOS
+            </button>
+          </div>
+        </div>
+        {% endif %}
+      </form>
+
+      {% if plano_gerado %}
+      <div class="resultado-ia">
+        <h2 class="mb-4 text-primary">📍 Seu Plano Detalhado</h2>
+        <hr />
+        <div class="markdown-body">{{ plano_gerado|safe }}</div>
+      </div>
+      {% endif %}
+    </div>
+
+  <script>
+  document.addEventListener("DOMContentLoaded", function () {
+    // --- Lógica da Nota (Existente) ---
+    const campoNota = document.getElementById("campo-nota");
+    const radioNao = document.getElementById("prova_nao");
+    const radioSim = document.getElementById("prova_sim");
+
+    function gerenciarEstadoNota() {
+      if (radioSim.checked) {
+        campoNota.disabled = false;
+        campoNota.style.backgroundColor = "#ffffff";
+      } else {
+        campoNota.disabled = true;
+        campoNota.value = 0;
+        campoNota.style.backgroundColor = "#e9ecef";
+      }
+    }
+
+    radioNao.addEventListener("change", gerenciarEstadoNota);
+    radioSim.addEventListener("change", gerenciarEstadoNota);
+
+    // --- Lógica da Dificuldade (Nova) ---
+    const rangeDif = document.getElementById('range-dif');
+    const displayDif = document.getElementById('valor-dif');
+
+    // Verifica se os elementos existem antes de adicionar o evento
+    if (rangeDif && displayDif) {
+      rangeDif.addEventListener('input', function() {
+        displayDif.textContent = this.value;
+      });
+    }
+
+    // Inicializa o estado dos campos ao carregar a página
+    gerenciarEstadoNota();
+  });
+</script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>
